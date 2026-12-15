@@ -1,0 +1,7 @@
+<resources>
+    <color name="ink">#0D1216</color>
+    <style name="Theme.FreeView" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorAccent">#F4B740</item>
+    </style>
+</resources>

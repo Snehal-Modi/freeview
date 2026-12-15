@@ -1,0 +1,11 @@
+# Copy this file, name the copy "local.properties", and fill it in.
+# local.properties is git-ignored. Never upload it to GitHub.
+
+# Where the Android SDK is on your PC (Android Studio fills this in by itself)
+sdk.dir=C\:\\Users\\YOUR_NAME\\AppData\\Local\\Android\\Sdk
+
+# Your own TMDB key: https://www.themoviedb.org/settings/api
+tmdb.key=
+
+# Optional OMDb key, for IMDb and Rotten Tomatoes ratings: https://www.omdbapi.com/apikey.aspx
+omdb.key=
