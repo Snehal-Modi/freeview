@@ -1,0 +1,19 @@
+# Local settings, including your TMDB key
+local.properties
+
+# Build output
+.gradle/
+build/
+.kotlin/
+captures/
+
+# Android Studio
+.idea/
+*.iml
+
+# APK files can have your keys inside
+*.apk
+
+# Signing keys
+*.jks
+*.keystore
