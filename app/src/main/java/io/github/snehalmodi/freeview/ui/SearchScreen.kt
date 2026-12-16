@@ -56,7 +56,7 @@ fun SearchScreen(onOpen: (Title) -> Unit) {
         )
         if (model.fromBackup) {
             Text(
-                "TMDB could not be reached. Showing series from TVmaze and films from OMDb.",
+                "TMDB is not connected. Showing series from TVmaze and films from OMDb.",
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

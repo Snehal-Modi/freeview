@@ -12,16 +12,27 @@ const val TVMAZE_TV = "tvmaze"
 class TvMazeApi(private val client: OkHttpClient, private val baseUrl: String = "https://api.tvmaze.com/") {
 
     suspend fun search(query: String): List<Title> =
-        get<List<Found>>("search/shows", "q" to query).map { (show) ->
-            Title(
-                id = show.id,
-                name = show.name,
-                posterPath = show.image?.medium,
-                voteAverage = show.rating.average ?: 0.0,
-                firstAirDate = show.premiered,
-                mediaType = TVMAZE_TV,
-            )
-        }
+        get<List<Found>>("search/shows", "q" to query).map { (show) -> title(show) }
+
+    /** Well-known series, split into rows for the home page. The first row is the most popular ones. */
+    suspend fun popular(): List<Pair<String, List<Title>>> {
+        val shows = get<List<Show>>("shows", "page" to "0").filter { it.image != null }.sortedByDescending { it.weight }
+        val genres = listOf("Comedy", "Crime", "Science-Fiction", "Drama", "Thriller", "Anime")
+        val rows = listOf("Popular series" to shows, "Top rated series" to shows.sortedByDescending { it.rating.average ?: 0.0 }) +
+            genres.map { genre -> "$genre series" to shows.filter { genre in it.genres } }
+        return rows.map { (name, list) -> name to list.take(ROW_SIZE).map(::title) }
+    }
+
+    private fun title(show: Show) = Title(
+        id = show.id,
+        name = show.name,
+        posterPath = show.image?.medium,
+        backdropPath = show.image?.original,
+        overview = plainText(show.summary),
+        voteAverage = show.rating.average ?: 0.0,
+        firstAirDate = show.premiered,
+        mediaType = TVMAZE_TV,
+    )
 
     suspend fun details(id: Int): Details {
         val show = get<Show>("shows/$id", "embed[]" to "cast", "embed[]" to "seasons")
@@ -72,6 +83,8 @@ class TvMazeApi(private val client: OkHttpClient, private val baseUrl: String = 
         val rating: Average = Average(),
         val image: Image? = null,
         val summary: String? = null,
+        /** How popular TVmaze says the series is, from 0 to 100. */
+        val weight: Int = 0,
         val externals: Externals = Externals(),
         @SerialName("_embedded") val embedded: Embedded = Embedded(),
     )
@@ -113,6 +126,10 @@ class TvMazeApi(private val client: OkHttpClient, private val baseUrl: String = 
         val image: Image? = null,
         val summary: String? = null,
     )
+
+    private companion object {
+        const val ROW_SIZE = 20
+    }
 }
 
 /** TVmaze descriptions are small pieces of HTML. */

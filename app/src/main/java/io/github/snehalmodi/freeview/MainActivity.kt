@@ -17,7 +17,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -104,15 +103,14 @@ private fun Screens(nav: NavHostController, modifier: Modifier) {
 
     NavHost(nav, startDestination = Tab.Home.route, modifier = modifier) {
         composable(Tab.Home.route) {
-            NeedsKey {
-                HomeScreen(
-                    onOpen = open,
-                    onGenre = { type, genre -> nav.navigate("genre/$type/${genre.id}/${Uri.encode(genre.name)}") },
-                    onAbout = { nav.navigate("about") },
-                )
-            }
+            HomeScreen(
+                onOpen = open,
+                onGenre = { type, genre -> nav.navigate("genre/$type/${genre.id}/${Uri.encode(genre.name)}") },
+                onPlayFree = { nav.navigate("play/$it") },
+                onAbout = { nav.navigate("about") },
+            )
         }
-        composable(Tab.Search.route) { NeedsKey { SearchScreen(open) } }
+        composable(Tab.Search.route) { SearchScreen(open) }
         composable(Tab.Free.route) { FreeFilmsScreen { nav.navigate("play/${it.tmdbId}") } }
         composable(Tab.Watchlist.route) { WatchlistScreen(open) }
 
@@ -143,13 +141,6 @@ private fun Screens(nav: NavHostController, modifier: Modifier) {
             KeyScreen(onSaved = { nav.navigate(Tab.Home.route) { popUpTo(0) { inclusive = true } } }, onBack = back)
         }
     }
-}
-
-/** Shows the key screen until there is a TMDB key. */
-@Composable
-private fun NeedsKey(content: @Composable () -> Unit) {
-    val key by Graph.tmdbKey.key.collectAsState()
-    if (key.isEmpty()) KeyScreen() else content()
 }
 
 private fun NavBackStackEntry.text(name: String) = arguments?.getString(name).orEmpty()

@@ -44,6 +44,10 @@ class CatalogueTest {
                         "Ratings":[{"Source":"Internet Movie Database","Value":"8.1/10"},{"Source":"Rotten Tomatoes","Value":"92%"}],"Response":"True"}"""
                     path == "/maze/search/shows" ->
                         """[{"score":0.9,"show":{"id":47014,"name":"Panchayat","premiered":"2020-04-03","rating":{"average":null},"image":null}}]"""
+                    path == "/maze/shows" ->
+                        """[{"id":1,"name":"Smaller","weight":10,"genres":["Comedy"],"image":{"medium":"m","original":"o"}},
+                        {"id":2,"name":"Bigger","weight":90,"genres":["Crime"],"image":{"medium":"m","original":"o"}},
+                        {"id":3,"name":"No picture","weight":99,"image":null}]"""
                     path == "/maze/shows/47014" ->
                         """{"id":47014,"url":"https://www.tvmaze.com/shows/47014/panchayat","name":"Panchayat","genres":["Drama"],
                         "summary":"<p><b>Panchayat</b> is set in a village &amp; office.</p>","externals":{"imdb":"tt12004706"},
@@ -85,13 +89,19 @@ class CatalogueTest {
         assertEquals("Panchayat", page.results.single().label)
     }
 
-    @Test fun `a refused TMDB key is shown, not hidden by the backup`() = runBlocking {
-        try {
-            catalogue(tmdbKey = "bad").search("sholay", 1)
-            fail("should have thrown")
-        } catch (e: ApiException) {
-            assertTrue(e.badKey)
+    @Test fun `search works with no TMDB key and with a refused one`() = runBlocking {
+        for (key in listOf("", "bad")) {
+            val page = catalogue(tmdbKey = key).search("sholay", 1)
+            assertTrue(page.fromBackup)
+            assertEquals("Sholay", page.results.first().label)
         }
+    }
+
+    @Test fun `home opens with TVmaze series when there is no TMDB key`() = runBlocking {
+        val home = catalogue(tmdbKey = "").home()
+        assertTrue(home.fromBackup)
+        assertEquals(listOf("Bigger", "Smaller"), home.trending.map { it.label })
+        assertEquals(listOf("Smaller"), home.rows.first { it.first == "Comedy series" }.second.map { it.label })
     }
 
     @Test fun `search fails only when nothing can be reached`() = runBlocking {

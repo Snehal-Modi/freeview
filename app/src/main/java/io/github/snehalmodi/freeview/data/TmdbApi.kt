@@ -62,6 +62,7 @@ class TmdbApi(
     }
 
     private suspend fun fetch(path: String, params: List<Pair<String, String>>): String = withContext(Dispatchers.IO) {
+        if (key().isEmpty()) throw ApiException("This needs a TMDB key.", badKey = true)
         // Some networks fail to reach TMDB's first address, so its second one is tried too.
         for (base in baseUrls) {
             try {

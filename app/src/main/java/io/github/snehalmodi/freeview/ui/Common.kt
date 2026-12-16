@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -59,7 +61,7 @@ val LocalChangeKey = staticCompositionLocalOf<() -> Unit> { {} }
 val GridPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
 
 @Composable
-fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
+fun TopBar(title: String, onBack: (() -> Unit)? = null, logo: Boolean = false, actions: @Composable () -> Unit = {}) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -69,6 +71,9 @@ fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) IconAction(R.drawable.ic_back, "Back", onBack)
+        if (logo) {
+            Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.padding(end = 10.dp).height(36.dp))
+        }
         Text(
             title,
             Modifier.weight(1f).semantics { heading() },

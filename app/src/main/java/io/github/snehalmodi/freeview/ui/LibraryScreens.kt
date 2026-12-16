@@ -100,9 +100,9 @@ private fun FreeFilmRow(film: FreeFilm, onClick: () -> Unit) {
 private val TmdbKeyPattern = Regex("[A-Za-z0-9._-]{32,}")
 private val OmdbKeyPattern = Regex("[A-Za-z0-9]{6,}")
 
-/** Shown in place of the TMDB screens until there is a key. Free films and the watchlist work without one. */
+/** Opened from About. The app never asks for a key by itself. */
 @Composable
-fun KeyScreen(onSaved: () -> Unit = {}, onBack: (() -> Unit)? = null) {
+fun KeyScreen(onSaved: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     var tmdb by rememberSaveable { mutableStateOf(Graph.tmdbKey.key.value) }
     var omdb by rememberSaveable { mutableStateOf(Graph.omdbKey.key.value) }
@@ -110,12 +110,12 @@ fun KeyScreen(onSaved: () -> Unit = {}, onBack: (() -> Unit)? = null) {
     val omdbOk = omdb.isBlank() || OmdbKeyPattern.matches(omdb.trim())
 
     Column(Modifier.imePadding()) {
-        TopBar("Add your keys", onBack)
+        TopBar("Your own keys", onBack)
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("FreeView gets film and series details from TMDB. The key is free, and you only do this once.")
+            Text("You can use your own free TMDB key for film and series details. You only do this once.")
             Text(
                 "1. Open the TMDB website and sign in, or make a free account.\n" +
                     "2. Go to Settings, then API, and ask for a key.\n" +
@@ -128,7 +128,6 @@ fun KeyScreen(onSaved: () -> Unit = {}, onBack: (() -> Unit)? = null) {
             KeyField(omdb, { omdb = it }, "OMDb key (optional)", omdbOk)
             Button(
                 {
-                    // Save the TMDB key last, because the home screen opens as soon as there is one.
                     Graph.omdbKey.save(omdb.trim())
                     Graph.tmdbKey.save(tmdb.trim())
                     onSaved()
@@ -172,7 +171,7 @@ fun AboutScreen(onBack: () -> Unit, onChangeKeys: () -> Unit) {
             OutlinedButton({ context.openLink("https://www.themoviedb.org") }) { Text("Open TMDB") }
             OutlinedButton({ context.openLink("https://www.tvmaze.com") }) { Text("Open TVmaze") }
             OutlinedButton({ context.openLink("https://www.omdbapi.com") }) { Text("Open OMDb") }
-            OutlinedButton(onChangeKeys) { Text("Change keys") }
+            OutlinedButton(onChangeKeys) { Text("Use your own keys") }
         }
     }
 }

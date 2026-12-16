@@ -1,3 +1,5 @@
+<img src="docs/logo.png" width="120" alt="FreeView logo: a popcorn bucket wearing 3D glasses">
+
 # FreeView
 
 An Android app to find films and web series. No login and no ads.
@@ -18,27 +20,29 @@ FreeView does not play other full films or series. TMDB only gives information, 
 
 | Service | Used for | Key |
 |---|---|---|
-| TMDB | Home page, search, details, trailers, where to watch | Needed, free |
-| OMDb | Ratings, and film search when TMDB cannot be reached | Optional, free |
-| TVmaze | Series search and episodes when TMDB cannot be reached | None |
+| TMDB | Home page, search, details, trailers, where to watch | Free |
+| OMDb | Ratings, and film search without TMDB | Free |
+| TVmaze | Popular series, search and episodes without TMDB | None |
+
+The app opens straight away, even with no keys. It then shows TVmaze series and the free films. With a TMDB key you get everything.
 
 ## Get your keys
 
-**TMDB (needed)**
+**TMDB**
 
 1. Make a free account at [themoviedb.org](https://www.themoviedb.org/signup).
 2. Open [Settings, then API](https://www.themoviedb.org/settings/api) and ask for a key.
 3. Copy the API key. The longer "API Read Access Token" also works.
 
-**OMDb (optional)**
+**OMDb**
 
 1. Ask for a free key at [omdbapi.com](https://www.omdbapi.com/apikey.aspx).
 2. Open the link in the email they send, or the key will not work.
 
 Then add the keys in one of these two ways:
 
-- **In the app:** paste them when the app asks on first open. They are saved only on that phone.
-- **In the build:** copy `local.properties.example`, name the copy `local.properties`, and put the keys after `tmdb.key=` and `omdb.key=`. The app will not ask for them.
+- **In the app:** tap the i button on the home page, then "Use your own keys". They are saved only on that phone.
+- **In the build:** copy `local.properties.example`, name the copy `local.properties`, and put the keys after `tmdb.key=` and `omdb.key=`.
 
 `local.properties` is git-ignored. Never upload it. An APK built the second way has your keys inside it, so do not share that APK.
 
@@ -62,7 +66,7 @@ The APK is then at `app/build/outputs/apk/debug/app-debug.apk`. It works on Andr
 
 Open Actions, choose "Build APK" and press "Run workflow". It makes a new release with the APK.
 
-It uses these repository secrets, all optional: `TMDB_KEY`, `OMDB_KEY` and `KEYSTORE_BASE64`. The two API keys go into the APK only when the repository is private. In a public one the app asks for the keys instead.
+It uses these repository secrets, all optional: `TMDB_KEY`, `OMDB_KEY` and `KEYSTORE_BASE64`. In a private repository the two API keys always go into the APK. In a public one they go in only if you tick the box when you run it, because anyone who downloads the APK could copy them.
 
 ## Tests
 
@@ -70,7 +74,7 @@ Run the tests with `.\gradlew.bat testDebugUnitTest`.
 
 ## If the app cannot reach TMDB
 
-Some Indian networks block TMDB. The app tries both of TMDB's addresses. If it still fails, try another network. Search keeps working through OMDb and TVmaze, but the home page, trailers and where-to-watch need TMDB.
+Some Indian networks block TMDB. The app tries both of TMDB's addresses. If it still fails, try another network. Until then the app shows TVmaze series and the free films. Trailers and where-to-watch need TMDB.
 
 ## Credits
 

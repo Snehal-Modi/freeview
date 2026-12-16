@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -20,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -29,50 +32,27 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import io.github.snehalmodi.freeview.Graph
 import io.github.snehalmodi.freeview.R
+import io.github.snehalmodi.freeview.data.FREE_FILMS
 import io.github.snehalmodi.freeview.data.Genre
 import io.github.snehalmodi.freeview.data.MOVIE
 import io.github.snehalmodi.freeview.data.TV
 import io.github.snehalmodi.freeview.data.Title
 import io.github.snehalmodi.freeview.data.imageUrl
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-
-private class HomeData(
-    val trending: List<Title>,
-    val rows: List<Pair<String, List<Title>>>,
-    val movieGenres: List<Genre>,
-    val tvGenres: List<Genre>,
-)
-
-private suspend fun loadHome(): HomeData = coroutineScope {
-    val api = Graph.tmdb
-    val trending = async { api.trending().results.filter { it.type == MOVIE || it.type == TV } }
-    val rows = listOf(
-        "Popular films" to async { api.popular(MOVIE) },
-        "Popular series" to async { api.popular(TV) },
-        "Films from ${api.regionName}" to async { api.madeInRegion(MOVIE) },
-        "Series from ${api.regionName}" to async { api.madeInRegion(TV) },
-        "Top rated films" to async { api.topRated(MOVIE) },
-        "Top rated series" to async { api.topRated(TV) },
-    )
-    val movieGenres = async { api.genres(MOVIE) }
-    val tvGenres = async { api.genres(TV) }
-    HomeData(
-        trending = trending.await(),
-        rows = rows.map { (name, page) -> name to page.await().results },
-        movieGenres = movieGenres.await(),
-        tvGenres = tvGenres.await(),
-    )
-}
 
 @Composable
-fun HomeScreen(onOpen: (Title) -> Unit, onGenre: (type: String, genre: Genre) -> Unit, onAbout: () -> Unit) {
+fun HomeScreen(
+    onOpen: (Title) -> Unit,
+    onGenre: (type: String, genre: Genre) -> Unit,
+    onPlayFree: (Int) -> Unit,
+    onAbout: () -> Unit,
+) {
     Column {
-        TopBar("FreeView") { IconAction(R.drawable.ic_info, "About and keys", onAbout) }
-        Load("home", ::loadHome) { home ->
+        TopBar("FreeView", logo = true) { IconAction(R.drawable.ic_info, "About and keys", onAbout) }
+        Load("home", { Graph.catalogue.home() }) { home ->
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                home.trending.firstOrNull()?.let { top -> item { Hero(top) { onOpen(top) } } }
-                item { PosterRow("Trending this week", home.trending.drop(1), onOpen) }
+                home.trending.firstOrNull()?.let { top -> item { Hero(top, if (home.fromBackup) "Most popular" else "Number one this week") { onOpen(top) } } }
+                item { PosterRow(if (home.fromBackup) "Popular series" else "Trending this week", home.trending.drop(1), onOpen) }
+                item { FreeFilmsRow(onPlayFree) }
                 item { GenreRow("Films by genre", home.movieGenres) { onGenre(MOVIE, it) } }
                 item { GenreRow("Series by genre", home.tvGenres) { onGenre(TV, it) } }
                 items(home.rows) { (name, titles) -> PosterRow(name, titles, onOpen) }
@@ -82,7 +62,7 @@ fun HomeScreen(onOpen: (Title) -> Unit, onGenre: (type: String, genre: Genre) ->
 }
 
 @Composable
-private fun Hero(title: Title, onClick: () -> Unit) {
+private fun Hero(title: Title, label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -94,11 +74,33 @@ private fun Hero(title: Title, onClick: () -> Unit) {
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title.label, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull("Number one this week", title.year, rating(title.voteAverage)).joinToString("  "),
+                listOfNotNull(label, title.year, rating(title.voteAverage)).joinToString("  "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(title.overview, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun FreeFilmsRow(onPlay: (Int) -> Unit) {
+    Column {
+        SectionTitle("Watch full films free")
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(FREE_FILMS, key = { it.tmdbId }) { film ->
+                Column(Modifier.width(168.dp).clip(MaterialTheme.shapes.medium).clickable(onClickLabel = "Play") { onPlay(film.tmdbId) }) {
+                    Picture(film.imageUrl, film.title, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                    Text(
+                        film.title,
+                        Modifier.padding(top = 6.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text("${film.year}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
     }
 }
@@ -125,6 +127,7 @@ fun Backdrop(path: String?) {
 
 @Composable
 private fun GenreRow(heading: String, genres: List<Genre>, onClick: (Genre) -> Unit) {
+    if (genres.isEmpty()) return
     Column {
         SectionTitle(heading)
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
