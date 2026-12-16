@@ -58,6 +58,14 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 The APK is then at `app/build/outputs/apk/debug/app-debug.apk`. It works on Android 8.0 and newer.
 
+## Build it on GitHub
+
+Open Actions, choose "Build APK" and press "Run workflow". It makes a new release with the APK.
+
+It uses these repository secrets, all optional: `TMDB_KEY`, `OMDB_KEY` and `KEYSTORE_BASE64`. The two API keys go into the APK only when the repository is private. In a public one the app asks for the keys instead.
+
+## Tests
+
 Run the tests with `.\gradlew.bat testDebugUnitTest`.
 
 ## If the app cannot reach TMDB

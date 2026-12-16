@@ -18,6 +18,13 @@ fun key(name: String) = "\"${localProperties.getProperty(name).orEmpty().trim()}
 // Only for testing against a fake server: gradlew assembleDebug -PtmdbBaseUrl=http://10.0.2.2:8099/3/
 val testBaseUrl = providers.gradleProperty("tmdbBaseUrl").getOrElse("")
 
+// GitHub Actions passes its run number, so each release is newer than the last one.
+val buildNumber = providers.gradleProperty("buildNumber").getOrElse("1").toInt()
+
+// Android only updates an app when the new APK is signed with the same key as the old one.
+// Without this git-ignored file, the normal debug key of the PC is used.
+val keystore = rootProject.file("freeview.keystore")
+
 android {
     namespace = "io.github.snehalmodi.freeview"
     compileSdk = 37
@@ -26,11 +33,15 @@ android {
         applicationId = "io.github.snehalmodi.freeview"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
         buildConfigField("String", "TMDB_KEY", key("tmdb.key"))
         buildConfigField("String", "OMDB_KEY", key("omdb.key"))
         buildConfigField("String", "TMDB_BASE_URL", "\"$testBaseUrl\"")
+    }
+
+    signingConfigs {
+        if (keystore.exists()) getByName("debug") { storeFile = keystore }
     }
 
     buildFeatures {
