@@ -1,7 +1,13 @@
 name: Build APK
 
 # Starts only when you press "Run workflow" on the Actions page.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      include_keys:
+        description: Put my API keys in the APK. If this repository is public, anyone can copy them out of it.
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -14,13 +20,18 @@ jobs:
       - uses: actions/checkout@v4
 
       # Anyone can download an APK from a public repository and take the keys out of it,
-      # so the keys are added only when this repository is private.
+      # so there the keys are added only if you ticked the box.
       - name: Add API keys
-        if: github.event.repository.private
+        if: github.event.repository.private || inputs.include_keys
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
           OMDB_KEY: ${{ secrets.OMDB_KEY }}
-        run: printf 'tmdb.key=%s\nomdb.key=%s\n' "$TMDB_KEY" "$OMDB_KEY" > local.properties
+        run: |
+          if [ -z "$TMDB_KEY" ]; then
+            echo "::error::The TMDB_KEY secret is missing. Add it in Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          printf 'tmdb.key=%s\nomdb.key=%s\n' "$TMDB_KEY" "$OMDB_KEY" > local.properties
 
       - name: Add signing key
         env:
